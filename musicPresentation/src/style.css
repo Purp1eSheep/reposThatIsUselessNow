@@ -1,0 +1,218 @@
+:root {
+	--r-main-color: #2c3e50;
+	--r-heading-color: #1a252f;
+	--r-link-color: #2980b9;
+	--r-selection-background-color: #bdc3c7;
+}
+body {
+	font-family: 'Noto Serif', serif;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+.reveal { font-size: 36px; }
+
+.reveal .slides section {
+	box-sizing: border-box;
+	padding: 40px;
+}
+.reveal .slides section > section { padding: 20px; }
+.reveal h1 { font-size: 3.5em; text-transform: none; font-family: 'Noto Serif', serif; }
+.reveal h2 { font-size: 2.2em; text-transform: none; font-family: 'Noto Serif', serif; }
+.reveal h3 {
+	text-transform: none;
+	font-family: 'Noto Serif', serif;
+}
+.subtitle {
+	color: #7f8c8d;
+	font-style: italic;
+}
+.highlight {
+	color: #c0392b;
+	font-weight: bold;
+}
+.year {
+	color: #95a5a6;
+	font-size: 0.8em;
+}
+@keyframes autoFadeIn {
+	from { opacity: 0; transform: translate3d(0, 20px, 0); }
+	to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.reveal .present .auto-fade:not(.fragment) {
+	animation: autoFadeIn 0.8s ease-out forwards;
+}
+.reveal .present .fragment.auto-fade.visible {
+	animation: autoFadeIn 0.8s ease-out forwards;
+}
+.auto-fade {
+	opacity: 0;
+	backface-visibility: hidden;
+}
+.motif-card {
+	opacity: 0.35;
+	transition: opacity 0.4s ease, border-left-width 0.4s ease, transform 0.4s ease;
+}
+.motif-card.active {
+	opacity: 1;
+	border-left-width: 6px !important;
+	transform: translateX(5px);
+}
+
+#player-zarathustra {
+	width: 560px;
+	height: 315px;
+}
+
+#player-mahler8 {
+	width: 800px;
+	height: 450px;
+}
+
+.helden-video-wrapper {
+	width: 60% !important;
+}
+
+.helden-motifs-wrapper {
+	width: 44% !important;
+}
+
+.overlay-video-wrapper {
+	width: 95% !important;
+	max-width: 1200px !important;
+}
+
+#cue-overlay-container {
+	position: fixed;
+	bottom: 25px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 10000;
+	pointer-events: none;
+	width: 85%;
+	max-width: 700px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	align-items: center;
+	font-family: 'Noto Serif', serif;
+}
+
+.presenter-cue {
+	background: rgba(26, 37, 47, 0.95);
+	color: #ffffff;
+	border-left: 4px solid #1DB954;
+	padding: 12px 20px;
+	border-radius: 8px;
+	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	font-size: 0.7em;
+	line-height: 1.4;
+	text-align: center;
+	width: 100%;
+	box-sizing: border-box;
+	animation: slideUpFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+	transition: all 0.3s ease;
+}
+
+.presenter-cue.fadeOut {
+	animation: slideDownFadeOut 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.presenter-cue-header {
+	font-size: 0.75em;
+	text-transform: uppercase;
+	letter-spacing: 1.5px;
+	color: #95a5a6;
+	margin-bottom: 4px;
+	font-weight: bold;
+}
+
+.presenter-cue-text {
+	color: #f5f6fa;
+}
+
+@keyframes slideUpFadeIn {
+	from {
+		opacity: 0;
+		transform: translateY(20px) scale(0.95);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}
+
+@keyframes slideDownFadeOut {
+	from {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+	to {
+		opacity: 0;
+		transform: translateY(10px) scale(0.95);
+	}
+}
+
+.easter-egg-list {
+	list-style: none !important;
+	display: flex;
+	flex-direction: column;
+}
+
+.easter-egg-item-static {
+	display: flex;
+	align-items: center;
+}
+
+.easter-egg-item-static .bullet {
+	display: inline-block;
+	width: 7px;
+	height: 7px;
+	background-color: #000000;
+	border-radius: 50%;
+	margin-right: 12px;
+	flex-shrink: 0;
+}
+
+.easter-egg-item-static .item-content {
+	display: inline-block;
+}
+
+.easter-egg-item-link {
+	display: flex;
+	align-items: center;
+	cursor: pointer;
+	transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.easter-egg-item-link:hover {
+	transform: translateX(8px);
+}
+
+.easter-egg-item-link .bullet {
+	display: inline-block;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	margin-right: 12px;
+	flex-shrink: 0;
+	transition: transform 0.3s ease;
+}
+
+.easter-egg-item-link:hover .bullet {
+	transform: scale(1.4);
+}
+
+.easter-egg-item-link .item-content {
+	display: inline-block;
+}
+
+.easter-egg-item-link .title-text {
+	border-bottom: 1px dashed transparent;
+	transition: border-color 0.3s ease;
+}
+
+.easter-egg-item-link:hover .title-text {
+	border-bottom-color: currentColor;
+}
