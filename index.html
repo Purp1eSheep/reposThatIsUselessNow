@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An elegant and interactive portal cataloging the web projects in Purp1eSheep's archived repositories, including the iPAS AI Exam Prep Platform and the Richard Strauss Presentation.">
+  <meta name="author" content="Purp1eSheep">
+  <title>Project Archive Catalog | Purp1eSheep</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Reset & CSS Variables */
+    :root {
+      --bg-dark: #07050f;
+      --card-bg: rgba(255, 255, 255, 0.03);
+      --card-border: rgba(255, 255, 255, 0.07);
+      --text-main: #f3f1f6;
+      --text-muted: #9f9ba9;
+      
+      /* AI Theme Colors */
+      --ai-primary: #00f2fe;
+      --ai-secondary: #4facfe;
+      --ai-glow: rgba(0, 242, 254, 0.15);
+      
+      /* Music Theme Colors */
+      --music-primary: #f6d365;
+      --music-secondary: #fda085;
+      --music-glow: rgba(246, 211, 101, 0.15);
+      
+      --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    /* Background Canvas & Effects */
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      width: 60vw;
+      height: 60vh;
+      background: radial-gradient(circle, rgba(106, 17, 203, 0.12) 0%, rgba(37, 117, 252, 0) 70%);
+      top: -10%;
+      right: -10%;
+      z-index: 0;
+      pointer-events: none;
+      filter: blur(80px);
+    }
+
+    .ambient-glow-2 {
+      position: fixed;
+      width: 50vw;
+      height: 50vh;
+      background: radial-gradient(circle, rgba(253, 160, 133, 0.08) 0%, rgba(246, 211, 101, 0) 70%);
+      bottom: -10%;
+      left: -10%;
+      z-index: 0;
+      pointer-events: none;
+      filter: blur(80px);
+    }
+
+    /* Layout Containers */
+    header, main, footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* Header Design */
+    header {
+      padding: 3rem 0 2rem 0;
+      text-align: center;
+    }
+
+    .logo-container {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.01));
+      border: 1px solid var(--card-border);
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(10px);
+      transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .logo-container:hover {
+      transform: rotate(360deg) scale(1.1);
+    }
+
+    .logo-svg {
+      width: 32px;
+      height: 32px;
+      fill: none;
+      stroke: var(--text-main);
+      stroke-width: 2;
+    }
+
+    h1 {
+      font-size: 2.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(to right, #ffffff, #c7c3d1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      font-weight: 400;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Main Grid Section */
+    main {
+      padding: 2rem 0 4rem 0;
+      flex-grow: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      width: 100%;
+    }
+
+    @media (min-width: 850px) {
+      .project-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Card Component */
+    .project-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 2.5rem;
+      backdrop-filter: blur(16px) saturate(120%);
+      box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+      transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(800px circle at var(--x, 0px) var(--y, 0px), rgba(255,255,255,0.06), transparent 40%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .project-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Custom Gradients/Shadows per card on hover */
+    .card-ai:hover {
+      box-shadow: 0 20px 50px -15px var(--ai-glow), 0 0 1px 1px rgba(0, 242, 254, 0.2) inset;
+    }
+
+    .card-music:hover {
+      box-shadow: 0 20px 50px -15px var(--music-glow), 0 0 1px 1px rgba(246, 211, 101, 0.2) inset;
+    }
+
+    /* Card Content Details */
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 2rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card-icon-container {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.3s ease;
+    }
+
+    .project-card:hover .card-icon-container {
+      transform: scale(1.08) rotate(3deg);
+    }
+
+    .card-ai .card-icon-container {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.1), rgba(79, 172, 254, 0.1));
+      border: 1px solid rgba(0, 242, 254, 0.2);
+    }
+
+    .card-music .card-icon-container {
+      background: linear-gradient(135deg, rgba(246, 211, 101, 0.1), rgba(253, 160, 133, 0.1));
+      border: 1px solid rgba(246, 211, 101, 0.2);
+    }
+
+    .card-icon {
+      width: 28px;
+      height: 28px;
+    }
+
+    .card-ai .card-icon {
+      stroke: var(--ai-primary);
+      filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.5));
+    }
+
+    .card-music .card-icon {
+      stroke: var(--music-primary);
+      filter: drop-shadow(0 0 8px rgba(246, 211, 101, 0.5));
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.4rem 0.8rem;
+      border-radius: 100px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      margin-bottom: 2.5rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-title-serif {
+      font-family: var(--font-serif);
+      font-weight: 500;
+    }
+
+    .card-description {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .tech-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tech-tag {
+      font-size: 0.75rem;
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Button Actions */
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    @media (min-width: 480px) {
+      .card-actions {
+        grid-template-columns: 1fr 1fr;
+      }
+      .card-actions.single-action {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 1.5rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      gap: 0.5rem;
+    }
+
+    /* AI Button Styles */
+    .btn-ai-primary {
+      background: linear-gradient(135deg, var(--ai-primary), var(--ai-secondary));
+      color: #050d1a;
+      border: none;
+      box-shadow: 0 4px 15px rgba(0, 242, 254, 0.25);
+    }
+
+    .btn-ai-primary:hover {
+      box-shadow: 0 6px 20px rgba(0, 242, 254, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .btn-ai-secondary {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-main);
+      border: 1px solid rgba(0, 242, 254, 0.3);
+    }
+
+    .btn-ai-secondary:hover {
+      background: rgba(0, 242, 254, 0.05);
+      border-color: var(--ai-primary);
+      color: #ffffff;
+    }
+
+    /* Music Button Styles */
+    .btn-music-primary {
+      background: linear-gradient(135deg, var(--music-primary), var(--music-secondary));
+      color: #1a1005;
+      border: none;
+      box-shadow: 0 4px 15px rgba(246, 211, 101, 0.25);
+    }
+
+    .btn-music-primary:hover {
+      box-shadow: 0 6px 20px rgba(246, 211, 101, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .btn-music-secondary {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-main);
+      border: 1px solid rgba(246, 211, 101, 0.3);
+    }
+
+    .btn-music-secondary:hover {
+      background: rgba(246, 211, 101, 0.05);
+      border-color: var(--music-primary);
+      color: #ffffff;
+    }
+
+    /* Additional Info Links */
+    .readme-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1.25rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      gap: 0.35rem;
+      transition: color 0.2s ease;
+      align-self: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .readme-link:hover {
+      color: var(--text-main);
+    }
+
+    /* Footer Design */
+    footer {
+      border-top: 1px solid var(--card-border);
+      padding: 2.5rem 0;
+      background: rgba(4, 3, 10, 0.5);
+      backdrop-filter: blur(10px);
+    }
+
+    .footer-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .footer-content {
+        flex-direction: row;
+      }
+    }
+
+    .footer-left {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (min-width: 768px) {
+      .footer-left {
+        text-align: left;
+      }
+    }
+
+    .footer-left p {
+      margin-bottom: 0.25rem;
+    }
+
+    .footer-right {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .credit-tag {
+      font-size: 0.75rem;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      padding: 0.35rem 0.75rem;
+      border-radius: 100px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .credit-tag:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-1px);
+    }
+
+    /* SVGs Icons inline */
+    .icon-svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Particle System -->
+  <canvas id="particle-canvas"></canvas>
+  <div class="ambient-glow"></div>
+  <div class="ambient-glow-2"></div>
+
+  <!-- Header Section -->
+  <header>
+    <div class="container">
+      <div class="logo-container">
+        <svg class="logo-svg" viewBox="0 0 24 24">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 id="main-title">Archived Project Registry</h1>
+      <p class="subtitle">An elegant gateway to interactive applications and presentations curated from the repository catalog.</p>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main>
+    <div class="container">
+      <div class="project-grid">
+        
+        <!-- Project Card 1: AI Elementary Topics Web -->
+        <article class="project-card card-ai" id="card-ai">
+          <div>
+            <div class="card-header">
+              <div class="card-icon-container">
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
+                  <path d="M12 6v6l4 2"/>
+                  <circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity="0.1"/>
+                  <path d="M12 8a4 4 0 0 1 4 4c0 1-.5 1.5-1.5 2.5L12 17.5 9.5 15C8.5 14 8 13.5 8 12.5a4 4 0 0 1 4-4.5z"/>
+                </svg>
+              </div>
+              <span class="badge">Study companion</span>
+            </div>
+            
+            <div class="card-body">
+              <h2 class="card-title">iPAS AI Elementary Topics</h2>
+              <p class="card-description">
+                Interactive web quiz engine and study guide companion tailored for the <strong>iPAS AI Application Planner (產業人才能力鑑定 - AI 應用規劃師初級)</strong> certification exam. Practice exam questions dynamically and review subject topics offline.
+              </p>
+              <div class="tech-stack">
+                <span class="tech-tag">HTML5</span>
+                <span class="tech-tag">Vanilla JS</span>
+                <span class="tech-tag">CSS3 Grid/Flex</span>
+                <span class="tech-tag">JSON Data</span>
+              </div>
+            </div>
+          </div>
+          
+          <div>
+            <div class="card-actions">
+              <a href="./iPAS_AI_ElementaryTopicsWeb/index.html" class="btn btn-ai-primary" id="btn-ai-quiz">
+                <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Start Quiz
+              </a>
+              <a href="./iPAS_AI_ElementaryTopicsWeb/study.html" class="btn btn-ai-secondary" id="btn-ai-study">
+                <svg class="icon-svg" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                Study Guide
+              </a>
+            </div>
+            <a href="./iPAS_AI_ElementaryTopicsWeb/README.md" class="readme-link">
+              <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              View Project Documentation
+            </a>
+          </div>
+        </article>
+        
+        <!-- Project Card 2: Music Presentation -->
+        <article class="project-card card-music" id="card-music">
+          <div>
+            <div class="card-header">
+              <div class="card-icon-container">
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 18V5l12-2v13"/>
+                  <circle cx="6" cy="18" r="3"/>
+                  <circle cx="18" cy="16" r="3"/>
+                </svg>
+              </div>
+              <span class="badge">Presentation</span>
+            </div>
+            
+            <div class="card-body">
+              <h2 class="card-title card-title-serif">Richard Strauss Presentation</h2>
+              <p class="card-description">
+                A professional, highly aesthetic presentation exploring the life, orchestral innovations, and masterwork tone poems (<em>Tondichtung</em>) of the celebrated Late-Romantic German composer Richard Strauss (1864–1949).
+              </p>
+              <div class="tech-stack">
+                <span class="tech-tag">Reveal.js</span>
+                <span class="tech-tag">HTML5 Slides</span>
+                <span class="tech-tag">Serif Theme</span>
+                <span class="tech-tag">Responsive Design</span>
+              </div>
+            </div>
+          </div>
+          
+          <div>
+            <div class="card-actions single-action">
+              <a href="./musicPresentation/index.html" class="btn btn-music-primary" id="btn-music-view">
+                <svg class="icon-svg" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                Launch Slide Deck
+              </a>
+            </div>
+            <a href="./musicPresentation/README.md" class="readme-link">
+              <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              View Project Documentation
+            </a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer Section -->
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-left">
+          <p>© 2026 Archived Projects Catalog. Created with 💜</p>
+          <p style="font-size: 0.75rem; opacity: 0.7;">Sponsored by NTUT Network & Academic Exam Resources</p>
+        </div>
+        <div class="footer-right">
+          <span class="credit-tag" title="Special thanks to NTUT for network access & Professor for exam opportunities!">🎓 NTUT & Exam</span>
+          <span class="credit-tag" title="Project setup, guidelines, and foundational code contributions.">🤖 Claude (v3.5)</span>
+          <span class="credit-tag" title="System debugging, styling refinement, and deployment integrations.">⚡ Gemini CLI</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Script for Canvas Background & Hover Spotlight Effect -->
+  <script>
+    // Particle background animation
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+    
+    const particles = [];
+    const particleCount = 45;
+    
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      
+      reset() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.size = Math.random() * 2.5 + 0.5;
+        this.speedX = Math.random() * 0.3 - 0.15;
+        this.speedY = Math.random() * 0.3 - 0.15;
+        this.alpha = Math.random() * 0.5 + 0.1;
+        this.color = Math.random() > 0.5 ? '111, 237, 254' : '246, 211, 101'; // match neon colors
+      }
+      
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        
+        // Wrap around borders
+        if (this.x < 0 || this.x > width) this.speedX *= -1;
+        if (this.y < 0 || this.y > height) this.speedY *= -1;
+      }
+      
+      draw() {
+        ctx.fillStyle = `rgba(${this.color}, ${this.alpha})`;
+        ctx.shadowBlur = this.size * 2;
+        ctx.shadowColor = `rgba(${this.color}, ${this.alpha})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0; // reset shadow for performance
+      }
+    }
+    
+    // Create particles
+    for (let i = 0; i < particleCount; i++) {
+      particles.push(new Particle());
+    }
+    
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animate);
+    }
+    
+    // Resize handler
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+    
+    animate();
+
+    // Spotlight cursor effect on cards
+    const cards = document.querySelectorAll('.project-card');
+    cards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--x', `${x}px`);
+        card.style.setProperty('--y', `${y}px`);
+      });
+    });
+  </script>
+</body>
+</html>
